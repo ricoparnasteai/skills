@@ -46,6 +46,12 @@ After that, open Claude Code and use the skill by name, or let Claude pick it up
 | [sop-from-transcript](skills/sop-from-transcript/) | Builds an SOP from a screen recording transcript |
 | [weekly-report-summariser](skills/weekly-report-summariser/) | Compresses a weekly dump into a short status report |
 | [follow-up-email](skills/follow-up-email/) | Writes a short, clear follow-up after a call or proposal |
+| [youtube-video-outline](skills/youtube-video-outline/) | Turns a topic into a YouTube outline with hook and CTA |
+| [sales-call-crm-summary](skills/sales-call-crm-summary/) | Turns sales call notes into a CRM-ready summary |
+| [skool-community-post](skills/skool-community-post/) | Writes a clear Skool or community post from a rough idea |
+| [customer-support-reply](skills/customer-support-reply/) | Drafts a calm support reply for complaints and tickets |
+| [competitor-research-brief](skills/competitor-research-brief/) | Builds a one-page competitor brief from pasted copy |
+| [ai-workshop-planner](skills/ai-workshop-planner/) | Plans an AI training workshop agenda for a company team |
 
 ## Add your own skill in 5 minutes
 
