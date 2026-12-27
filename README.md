@@ -38,6 +38,12 @@ Make `.claude/skills/` if it's not there yet. Then open Claude Code and call the
 | [sop-from-transcript](skills/sop-from-transcript/) | Screen recording transcript -> SOP |
 | [weekly-report-summariser](skills/weekly-report-summariser/) | Weekly dump into a short update |
 | [follow-up-email](skills/follow-up-email/) | Short follow-up after a call or proposal |
+| [youtube-video-outline](skills/youtube-video-outline/) | Topic -> YouTube outline with hook + CTA |
+| [sales-call-crm-summary](skills/sales-call-crm-summary/) | Sales call notes -> CRM summary |
+| [skool-community-post](skills/skool-community-post/) | Rough idea -> Skool/community post |
+| [customer-support-reply](skills/customer-support-reply/) | Calm reply for complaints/tickets |
+| [competitor-research-brief](skills/competitor-research-brief/) | Pasted competitor copy -> one-pager |
+| [ai-workshop-planner](skills/ai-workshop-planner/) | Plan an AI training workshop for a team |
 
 ## Add your own (about 5 mins)
 
