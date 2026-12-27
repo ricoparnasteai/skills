@@ -1,0 +1,110 @@
+name: Validate skills
+
+on:
+  pull_request:
+    paths:
+      - "skills/**"
+      - ".github/workflows/validate-skills.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "skills/**"
+      - ".github/workflows/validate-skills.yml"
+
+jobs:
+  validate-skill-frontmatter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate skills/*/SKILL.md frontmatter
+        run: |
+          set -euo pipefail
+
+          if [ ! -d skills ]; then
+            echo "No skills/ directory found."
+            exit 1
+          fi
+
+          shopt -s nullglob
+          skill_files=(skills/*/SKILL.md)
+
+          if [ ${#skill_files[@]} -eq 0 ]; then
+            echo "No skills/*/SKILL.md files found."
+            exit 1
+          fi
+
+          failures=0
+
+          for skill_file in "${skill_files[@]}"; do
+            folder="$(basename "$(dirname "$skill_file")")"
+            echo "Checking $skill_file"
+
+            if [ ! -f "$skill_file" ]; then
+              echo "  ERROR: missing SKILL.md"
+              failures=$((failures + 1))
+              continue
+            fi
+
+            if [ "$(head -n 1 "$skill_file")" != "---" ]; then
+              echo "  ERROR: file must start with YAML frontmatter (---)"
+              failures=$((failures + 1))
+              continue
+            fi
+
+            # Extract frontmatter between the first two --- lines
+            frontmatter="$(awk '
+              BEGIN { in_fm=0 }
+              /^---[[:space:]]*$/ {
+                if (in_fm == 0) { in_fm=1; next }
+                else { exit }
+              }
+              in_fm { print }
+            ' "$skill_file")"
+
+            name_line="$(printf '%s\n' "$frontmatter" | grep -E '^name:[[:space:]]*' | head -n 1 || true)"
+            description_line="$(printf '%s\n' "$frontmatter" | grep -E '^description:[[:space:]]*' | head -n 1 || true)"
+
+            if [ -z "$name_line" ]; then
+              echo "  ERROR: missing name in frontmatter"
+              failures=$((failures + 1))
+            else
+              name_value="$(printf '%s\n' "$name_line" | sed -E 's/^name:[[:space:]]*//; s/^["'\'']//; s/["'\'']$//; s/[[:space:]]*$//')"
+              if [ -z "$name_value" ]; then
+                echo "  ERROR: name is empty"
+                failures=$((failures + 1))
+              elif ! printf '%s\n' "$name_value" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$'; then
+                echo "  ERROR: name must be lowercase letters, numbers, and hyphens only (got: $name_value)"
+                failures=$((failures + 1))
+              elif [ "$name_value" != "$folder" ]; then
+                echo "  ERROR: name ($name_value) must match folder name ($folder)"
+                failures=$((failures + 1))
+              else
+                echo "  OK name: $name_value"
+              fi
+            fi
+
+            if [ -z "$description_line" ]; then
+              echo "  ERROR: missing description in frontmatter"
+              failures=$((failures + 1))
+            else
+              description_value="$(printf '%s\n' "$description_line" | sed -E 's/^description:[[:space:]]*//; s/^["'\'']//; s/["'\'']$//; s/[[:space:]]*$//')"
+              if [ -z "$description_value" ]; then
+                echo "  ERROR: description is empty"
+                failures=$((failures + 1))
+              else
+                echo "  OK description"
+              fi
+            fi
+          done
+
+          if [ "$failures" -ne 0 ]; then
+            echo
+            echo "Validation failed with $failures error(s)."
+            exit 1
+          fi
+
+          echo
+          echo "All ${#skill_files[@]} skill(s) passed frontmatter checks."
